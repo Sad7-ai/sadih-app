@@ -209,6 +209,13 @@ async def phone():
     return FileResponse(WEB / "phone.html", headers=NO_CACHE)
 
 
+@app.get("/sadih")
+async def sadih():
+    """The mobile UI from the HCI course, on the real pipeline (web/sadih/, see its README).
+    What the installed app opens. Its CSS/JS/assets are served under /static/sadih/."""
+    return FileResponse(WEB / "sadih" / "index.html", headers=NO_CACHE)
+
+
 @app.get("/manifest.webmanifest")
 async def manifest():
     """Served from the root so `scope` covers the whole site — installable, and what

@@ -4,7 +4,7 @@
   "description": "يحوّل كلام من حولك إلى نص ولغة إشارة، مباشرة.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/app?shell=1",
+  "start_url": "/sadih",
   "scope": "/",
   "id": "/app",
   "display": "standalone",

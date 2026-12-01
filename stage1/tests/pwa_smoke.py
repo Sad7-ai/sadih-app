@@ -231,7 +231,9 @@ async def main():
         assert bare["mode"] == "bare" and bare["home"] is False, "?mode=bare did not strip the simulation"
         assert legacy["mode"] == "shell", "the URL baked into the shipped APK does not give the simulation"
         man = requests.get(f"{BASE}/manifest.webmanifest", timeout=5).json()
-        assert "shell" in man["start_url"], f"installed app would not open the simulation: {man['start_url']}"
+        # the installed app opens the mobile UI; the APK's old /app?shell=1 URL still works (checked above)
+        assert man["start_url"] == "/sadih", f"installed app would not open the mobile UI: {man['start_url']}"
+        assert requests.get(f"{BASE}/sadih", timeout=5).status_code == 200, "/sadih does not serve the mobile UI"
         print("\nPWA SMOKE PASSED")
     finally:
         for p in (edge, srv):
