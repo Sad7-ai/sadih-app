@@ -1,0 +1,367 @@
+<!doctype html>
+<!-- صادح mobile UI: every screen of the HCI prototype as one page. js/router.js shows one <section> at a time;
+     js/translation.js connects the live screens to the real pipeline (/static/client.js + /static/avatar.js). -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="robots" content="noindex">
+  <title>صادح</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/sadih/assets/sadih-mark.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-180.png">
+  <link rel="stylesheet" href="/static/sadih/css/app.css">
+  <!-- avatar.js imports "three"; the same vendored copy /app uses -->
+  <script type="importmap">{"imports": {"three": "/static/vendor/three/three.module.min.js", "three/addons/": "/static/vendor/three/addons/"}}</script>
+  <script src="/static/client.js"></script>
+  <script type="module" src="/static/sadih/js/main.js"></script>
+</head>
+<body>
+  <!-- icons: <svg class="i"><use href="#i-name"/></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M15 12H4m4-4-4 4 4 4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h15m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10 5.2a11 11 0 0 1 2-.2c6 0 10 7 10 7a21 21 0 0 1-3 3.7M6.4 6.4C3.6 8.4 2 12 2 12s4 7 10 7c1.7 0 3.3-.6 4.7-1.4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01"/></symbol>
+    <symbol id="i-caption" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h4m2 0h4"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m-4 12h4v-4M8 20H4v-4"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7M4 5v5h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M20 12H5m7-7-7 7 7 7"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <main class="phone" id="app" aria-label="صادح">
+      <header class="app-bar" dir="ltr">
+        <img class="brand-mark" src="/static/sadih/assets/sadih-mark.svg" width="64" height="64" alt="صادح">
+        <button class="icon-button" type="button" data-action="open-menu" aria-label="فتح القائمة" aria-haspopup="dialog"
+                aria-controls="navigation-drawer" aria-expanded="false" hidden><svg class="i"><use href="#i-menu"/></svg></button>
+      </header>
+
+      <!-- ───────────── onboarding ───────────── -->
+      <section class="screen content welcome" data-screen="welcome" hidden>
+        <div class="intro"><h1 tabindex="-1">مرحبًا بك في صادح</h1><p class="readable">تواصل أسهل بلغة الإشارة السعودية</p></div>
+        <figure class="avatar-stage review-stage" data-stage style="--avatar-scale:78%">
+          <img class="review-neutral" src="/static/sadih/assets/avatar-neutral.jpg" width="742" height="738" alt="أفاتار صادح في وضع الاستعداد">
+          <div class="av-host"></div><figcaption>أفاتار صادح</figcaption>
+        </figure>
+        <ol class="direction" aria-label="مراحل الترجمة">
+          <li><svg class="i"><use href="#i-mic"/></svg>كلام</li>
+          <li><svg class="i"><use href="#i-caption"/></svg>نص</li>
+          <li><svg class="i"><use href="#i-person"/></svg>لغة إشارة سعودية</li>
+        </ol>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="continue"><svg class="i"><use href="#i-arrow"/></svg><span>ابدأ الآن</span></button>
+          <p class="note center">الترجمة في اتجاه واحد، من الكلام إلى الإشارة.</p>
+        </div>
+      </section>
+
+      <section class="screen content account-screen" data-screen="account-options" hidden>
+        <div class="account-heading">
+          <div class="intro"><h1 tabindex="-1">اختر طريقة المتابعة</h1></div>
+          <button class="icon-button" type="button" data-action="back" aria-label="رجوع" title="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
+        </div>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="open-sign-in"><span>تسجيل الدخول</span></button>
+          <button class="button secondary" type="button" data-action="open-sign-up"><span>إنشاء حساب</span></button>
+          <button class="button secondary" type="button" data-action="start-guest"><span>المتابعة كضيف</span></button>
+        </div>
+      </section>
+
+      <section class="screen content account-screen" data-screen="sign-in" hidden>
+        <div class="account-heading">
+          <div class="intro"><h1 tabindex="-1">تسجيل الدخول</h1><p class="readable">تسجيل الدخول محاكاة. لا تستخدم كلمة مرورك الحقيقية.</p></div>
+          <button class="icon-button" type="button" data-action="back" aria-label="رجوع" title="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
+        </div>
+        <button class="button secondary" type="button" data-action="demo-sign-in"><span>الدخول بحساب تجريبي</span></button>
+        <form class="account-form" data-account-form="sign-in" autocomplete="off" novalidate>
+          <div class="account-field"><label for="signin-email">البريد الإلكتروني</label>
+            <div class="account-input-row"><input id="signin-email" name="email" type="email" required dir="ltr" maxlength="254" autocapitalize="none" spellcheck="false" autocomplete="off" aria-describedby="signin-email-error"></div>
+            <p class="account-error" id="signin-email-error" hidden></p></div>
+          <div class="account-field"><label for="signin-password">كلمة المرور</label>
+            <div class="account-input-row"><input id="signin-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="signin-password-error">
+              <button type="button" class="icon-button password-toggle" data-action="toggle-password" data-target="signin-password" aria-controls="signin-password" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg></button></div>
+            <p class="account-error" id="signin-password-error" hidden></p></div>
+          <p class="note">استخدم ٨ أحرف على الأقل لكلمة المرور.</p>
+          <button type="submit" class="button primary">تسجيل الدخول</button>
+        </form>
+        <a class="account-link" href="#sign-up" data-action="switch-account-form" data-view="sign-up">ليس لديك حساب؟ إنشاء حساب</a>
+      </section>
+
+      <section class="screen content account-screen" data-screen="sign-up" hidden>
+        <div class="account-heading">
+          <div class="intro"><h1 tabindex="-1">إنشاء حساب</h1><p class="readable">تسجيل الدخول محاكاة. لا تستخدم كلمة مرورك الحقيقية.</p></div>
+          <button class="icon-button" type="button" data-action="back" aria-label="رجوع" title="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
+        </div>
+        <form class="account-form" data-account-form="sign-up" autocomplete="off" novalidate>
+          <div class="account-field"><label for="signup-first-name">الاسم الأول</label>
+            <div class="account-input-row"><input id="signup-first-name" name="first-name" type="text" required minlength="1" maxlength="80" autocomplete="off" aria-describedby="signup-first-name-error"></div>
+            <p class="account-error" id="signup-first-name-error" hidden></p></div>
+          <div class="account-field"><label for="signup-last-name">الاسم الأخير</label>
+            <div class="account-input-row"><input id="signup-last-name" name="last-name" type="text" required minlength="1" maxlength="80" autocomplete="off" aria-describedby="signup-last-name-error"></div>
+            <p class="account-error" id="signup-last-name-error" hidden></p></div>
+          <div class="account-field"><label for="signup-email">البريد الإلكتروني</label>
+            <div class="account-input-row"><input id="signup-email" name="email" type="email" required dir="ltr" maxlength="254" autocapitalize="none" spellcheck="false" autocomplete="off" aria-describedby="signup-email-error"></div>
+            <p class="account-error" id="signup-email-error" hidden></p></div>
+          <div class="account-field"><label for="signup-password">كلمة المرور</label>
+            <div class="account-input-row"><input id="signup-password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="signup-password-error">
+              <button type="button" class="icon-button password-toggle" data-action="toggle-password" data-target="signup-password" aria-controls="signup-password" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg></button></div>
+            <p class="account-error" id="signup-password-error" hidden></p></div>
+          <div class="account-field"><label for="signup-confirmation">تأكيد كلمة المرور</label>
+            <div class="account-input-row"><input id="signup-confirmation" name="confirmation" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="signup-confirmation-error">
+              <button type="button" class="icon-button password-toggle" data-action="toggle-password" data-target="signup-confirmation" aria-controls="signup-confirmation" aria-label="إظهار تأكيد كلمة المرور" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg></button></div>
+            <p class="account-error" id="signup-confirmation-error" hidden></p></div>
+          <p class="note">استخدم ٨ أحرف على الأقل لكلمة المرور.</p>
+          <button type="submit" class="button primary">إنشاء حساب</button>
+        </form>
+        <a class="account-link" href="#sign-in" data-action="switch-account-form" data-view="sign-in">لديك حساب بالفعل؟ تسجيل الدخول</a>
+      </section>
+
+      <!-- ───────────── translation ───────────── -->
+      <section class="screen content" data-screen="ready" hidden>
+        <div class="intro"><h1 tabindex="-1">جاهز للترجمة</h1><p class="readable">اضبط إعدادات العرض أو ابدأ الترجمة عندما تكون مستعدًا.</p></div>
+        <span class="badge has-dot">الميكروفون متوقف</span>
+        <figure class="avatar-stage review-stage" data-stage>
+          <img class="review-neutral" src="/static/sadih/assets/avatar-neutral.jpg" width="742" height="738" alt="أفاتار صادح في وضع الاستعداد">
+          <div class="av-host"></div><figcaption>أفاتار صادح</figcaption>
+        </figure>
+        <section class="caption-panel">
+          <div class="caption-meta"><h2 class="caption-label">النص المباشر</h2></div>
+          <p class="caption-value empty">سيظهر النص بعد بدء الترجمة.</p>
+        </section>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="begin"><svg class="i"><use href="#i-mic"/></svg><span>بدء الترجمة</span></button>
+          <p class="note center" data-mode-note>يتحوّل الكلام إلى نص مباشر وإلى لغة الإشارة على الأفاتار.</p>
+        </div>
+      </section>
+
+      <section class="screen content error-screen" data-screen="permission" hidden>
+        <div class="error-icon"><svg class="i"><use href="#i-mic"/></svg></div>
+        <div class="intro"><h1 tabindex="-1">السماح بالميكروفون؟</h1><p class="readable">يحتاج صادح إلى الميكروفون لتحويل الكلام إلى نص وإشارة.</p></div>
+        <section class="recovery-card"><h2>ماذا سيحدث؟</h2>
+          <p>بعد «السماح» سيطلب منك المتصفح الإذن. يُرسل الصوت للتعرّف على الكلام أثناء الترجمة فقط، ويتوقف الميكروفون عند الإيقاف.</p></section>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="allow"><span>السماح</span></button>
+          <button class="button secondary" type="button" data-action="deny"><span>عدم السماح</span></button>
+        </div>
+      </section>
+
+      <section class="screen content error-screen" data-screen="mic-error" hidden>
+        <div class="error-icon rust"><svg class="i"><use href="#i-lock"/></svg></div>
+        <div class="intro"><h1 tabindex="-1">تعذّر الوصول إلى الميكروفون</h1><p class="readable">لم يبدأ الاستماع لأن إذن الميكروفون غير متاح.</p></div>
+        <section class="recovery-card"><h2>كيف تتابع؟</h2>
+          <p>تحقّق من إعدادات الميكروفون في جهازك أو في المتصفح (رمز القفل بجانب العنوان)، ثم عُد وحاول مرة أخرى.</p></section>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="retry"><span>إعادة المحاولة</span></button>
+          <button class="button secondary" type="button" data-action="to-ready"><span>العودة إلى البداية</span></button>
+        </div>
+      </section>
+
+      <section class="screen content error-screen" data-screen="session-error" hidden>
+        <div class="error-icon amber"><svg class="i"><use href="#i-wifi"/></svg></div>
+        <div class="intro"><h1 tabindex="-1">تعذّر متابعة الترجمة</h1><p class="readable" data-error-message></p></div>
+        <section class="recovery-card"><h2>كيف تتابع؟</h2><p data-error-help></p></section>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="retry"><span>إعادة المحاولة</span></button>
+          <button class="button secondary" type="button" data-action="to-ready"><span>العودة إلى البداية</span></button>
+        </div>
+      </section>
+
+      <section class="screen content live" data-screen="live" hidden>
+        <div class="intro"><h1 tabindex="-1">الترجمة المباشرة</h1><p class="readable" data-mode-note></p></div>
+        <div class="status-line">
+          <span class="badge has-dot amber" data-state-badge>جارٍ الاتصال…</span>
+          <span class="badge" data-speed-badge></span>
+        </div>
+        <figure class="avatar-stage review-stage" data-stage>
+          <img class="review-neutral" src="/static/sadih/assets/avatar-neutral.jpg" width="742" height="738" alt="أفاتار صادح في وضع الاستعداد">
+          <div class="av-host"></div><figcaption>أفاتار صادح</figcaption>
+          <p class="av-note" data-av-note aria-live="polite"></p>
+        </figure>
+        <section class="caption-panel">
+          <div class="caption-meta"><h2 class="caption-label">النص المباشر</h2><small class="note mock-note" data-mock-note hidden>نص تجريبي</small></div>
+          <div class="caption-log" data-caption-log aria-live="polite"></div>
+        </section>
+        <div class="action-stack">
+          <button class="button stop" type="button" data-action="stop"><svg class="i"><use href="#i-stop"/></svg><span>إيقاف الاستماع</span></button>
+          <div class="action-pair live-controls">
+            <button class="button secondary" type="button" data-action="floating" aria-pressed="false" hidden><svg class="i"><use href="#i-expand"/></svg><span>النافذة العائمة</span></button>
+            <button class="button secondary" type="button" data-action="replay" hidden><svg class="i"><use href="#i-replay"/></svg><span>إعادة عرض الإشارة</span></button>
+          </div>
+          <p class="note recording-feedback" data-pip-feedback></p>
+        </div>
+      </section>
+
+      <section class="screen content" data-screen="stopped" hidden>
+        <div class="intro"><h1 tabindex="-1">توقف الاستماع</h1><p class="readable">يمكنك مراجعة آخر عبارة في هذه الجلسة.</p></div>
+        <span class="badge has-dot">الميكروفون متوقف</span>
+        <figure class="avatar-stage review-stage" data-stage>
+          <img class="review-neutral" src="/static/sadih/assets/avatar-neutral.jpg" width="742" height="738" alt="أفاتار صادح في وضع الاستعداد">
+          <div class="av-host"></div><figcaption>أفاتار صادح</figcaption>
+        </figure>
+        <section class="caption-panel">
+          <div class="caption-meta"><h2 class="caption-label">آخر نص مترجم</h2></div>
+          <p class="caption-value" data-last-caption></p>
+        </section>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="begin"><svg class="i"><use href="#i-mic"/></svg><span>استئناف الاستماع</span></button>
+          <button class="button secondary" type="button" data-action="to-ready"><span>العودة إلى البداية</span></button>
+        </div>
+      </section>
+
+      <!-- ───────────── settings ───────────── -->
+      <section class="screen content settings" data-screen="settings" hidden>
+        <div class="settings-heading"><h1 tabindex="-1">إعدادات إمكانية الوصول</h1>
+          <button class="icon-button" type="button" data-action="back" aria-label="رجوع" title="رجوع"><svg class="i"><use href="#i-back"/></svg></button></div>
+        <section class="settings-section" aria-labelledby="avatar-options"><h2 id="avatar-options">الأفاتار</h2>
+          <div class="size-control"><label for="avatarSize">حجم الأفاتار</label>
+            <input type="range" id="avatarSize" data-setting="avatarSize" min="0" max="100" step="1" dir="rtl">
+            <div class="size-ends note" aria-hidden="true"><span>صغير</span><span>كبير</span></div></div>
+          <fieldset class="choice-group"><legend>سرعة الإشارة</legend><div class="options">
+            <button type="button" class="option" data-action="speed" data-value="slow" aria-pressed="false">بطيئة</button>
+            <button type="button" class="option" data-action="speed" data-value="normal" aria-pressed="true">عادية</button>
+            <button type="button" class="option" data-action="speed" data-value="fast" aria-pressed="false">سريعة</button>
+          </div></fieldset>
+        </section>
+        <section class="settings-section" aria-labelledby="text-options"><h2 id="text-options">النص</h2>
+          <div class="size-control"><label for="captionSize">حجم النص</label>
+            <input type="range" id="captionSize" data-setting="captionSize" min="0" max="100" step="1" dir="rtl">
+            <div class="size-ends note" aria-hidden="true"><span>صغير</span><span>كبير</span></div></div>
+          <label class="caption-switch"><span>إظهار النص المباشر</span><input type="checkbox" role="switch" data-setting="captions"></label>
+        </section>
+        <section class="settings-section preview-card" aria-labelledby="settings-preview-title">
+          <h2 id="settings-preview-title">معاينة التغييرات</h2>
+          <div class="preview-body">
+            <div class="preview-copy"><p class="note">سرعة الإشارة</p><p class="speed-value" data-preview-speed></p>
+              <p class="example-text" data-preview-caption>السلام عليكم</p>
+              <p class="note" data-preview-caption-off hidden>النص مخفي في المعاينة.</p></div>
+            <figure class="avatar-stage review-stage" data-preview-avatar>
+              <video class="review-video settings-video" muted playsinline loop preload="auto" hidden
+                     poster="/static/sadih/assets/avatar-neutral.jpg" aria-label="معاينة تسجيل صادح الأصلي"
+                     data-src="/static/sadih/assets/recorded-assalamu-alaikum.mp4"></video>
+              <img class="review-neutral" src="/static/sadih/assets/avatar-neutral.jpg" width="742" height="738" alt="">
+              <figcaption>تسجيل صادح الأصلي</figcaption>
+            </figure>
+          </div>
+        </section>
+        <div class="action-stack">
+          <button class="button primary" type="button" data-action="save"><span>حفظ التغييرات</span></button>
+          <button class="button secondary" type="button" data-action="restore-defaults"><span>استعادة الافتراضي</span></button>
+        </div>
+      </section>
+
+      <!-- ───────────── account ───────────── -->
+      <section class="screen content account-screen" data-screen="profile" hidden>
+        <div class="account-heading">
+          <div class="intro"><h1 tabindex="-1">الملف الشخصي</h1></div>
+          <button class="icon-button" type="button" data-action="back" aria-label="رجوع" title="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
+        </div>
+        <div class="profile-card"><div class="profile-symbol"><svg class="i"><use href="#i-person"/></svg></div>
+          <dl class="profile-details"><dt>الاسم الكامل</dt><dd data-profile-name></dd>
+            <dt>البريد الإلكتروني</dt><dd><bdi dir="ltr" data-profile-email></bdi></dd></dl></div>
+        <button class="button secondary" type="button" data-action="edit-profile"><span>تعديل الملف الشخصي</span></button>
+      </section>
+
+      <section class="screen content account-screen" data-screen="profile-edit" hidden>
+        <div class="account-heading">
+          <div class="intro"><h1 tabindex="-1">تعديل الملف الشخصي</h1></div>
+          <button class="icon-button" type="button" data-action="back" aria-label="رجوع" title="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
+        </div>
+        <form class="account-form" data-account-form="profile-edit" autocomplete="off" novalidate>
+          <div class="account-field"><label for="edit-first-name">الاسم الأول</label>
+            <div class="account-input-row"><input id="edit-first-name" name="first-name" type="text" required minlength="1" maxlength="80" autocomplete="off" aria-describedby="edit-first-name-error"></div>
+            <p class="account-error" id="edit-first-name-error" hidden></p></div>
+          <div class="account-field"><label for="edit-last-name">الاسم الأخير</label>
+            <div class="account-input-row"><input id="edit-last-name" name="last-name" type="text" required minlength="1" maxlength="80" autocomplete="off" aria-describedby="edit-last-name-error"></div>
+            <p class="account-error" id="edit-last-name-error" hidden></p></div>
+          <div class="account-field"><label for="edit-email">البريد الإلكتروني</label>
+            <div class="account-input-row"><input id="edit-email" name="email" type="email" required dir="ltr" maxlength="254" autocapitalize="none" spellcheck="false" autocomplete="off" aria-describedby="edit-email-error"></div>
+            <p class="account-error" id="edit-email-error" hidden></p></div>
+          <button type="submit" class="button primary">حفظ التغييرات</button>
+        </form>
+      </section>
+
+      <section class="screen content account-screen" data-screen="about" hidden>
+        <div class="account-heading">
+          <div class="intro"><h1 tabindex="-1">عن صادح</h1></div>
+          <button class="icon-button" type="button" data-action="back" aria-label="رجوع" title="رجوع"><svg class="i"><use href="#i-back"/></svg></button>
+        </div>
+        <p class="about-copy">صادح يحوّل الكلام العربي المنطوق إلى نص مباشر وإلى لغة الإشارة السعودية على أفاتار، في اتجاه واحد من الكلام إلى الإشارة.</p>
+        <p class="about-copy">يتعرّف على الكلام مباشرة عبر خدمة منصت (Munsit)، ويقسّمه إلى عبارات قصيرة. لكل عبارة يُعرض على الأفاتار تسجيل إشارة مسجّل مسبقًا إن وُجد، وإلا حركة إشارة يولّدها نموذج صادح.</p>
+        <p class="about-copy">الحسابات في هذه النسخة تجريبية: لا تُرسل إلى أي خادم ولا تُحفظ كلمات المرور.</p>
+      </section>
+    </main>
+    <div class="session-footer">
+      <button class="reset-link" type="button" data-action="reset">إعادة بدء التجربة</button>
+    </div>
+  </div>
+
+  <!-- navigation drawer: opens from the right -->
+  <dialog class="nav-drawer" id="navigation-drawer" aria-labelledby="drawer-heading">
+    <div class="drawer-panel"><h2 class="sr-only" id="drawer-heading">قائمة التنقل</h2>
+      <div class="drawer-header">
+        <button class="icon-button" type="button" data-action="close-menu" aria-label="إغلاق القائمة" title="إغلاق القائمة"><svg class="i"><use href="#i-close"/></svg></button>
+        <div class="drawer-identity">
+          <div class="profile-symbol"><svg class="i"><use href="#i-person"/></svg></div>
+          <strong data-drawer-name>ضيف</strong><bdi dir="ltr" class="profile-email" data-drawer-email></bdi>
+        </div>
+      </div>
+      <nav class="drawer-links" aria-label="التنقل الرئيسي">
+        <button class="button secondary" type="button" data-action="open-profile" data-signed-in><span>الملف الشخصي</span></button>
+        <button class="button secondary" type="button" data-action="open-sign-in" data-guest><span>تسجيل الدخول</span></button>
+        <button class="button secondary" type="button" data-action="settings"><span>إعدادات إمكانية الوصول</span></button>
+        <button class="button secondary" type="button" data-action="open-about"><span>عن صادح</span></button>
+      </nav>
+      <div class="drawer-footer" data-signed-in>
+        <button class="button drawer-sign-out" type="button" data-action="request-sign-out"><svg class="i"><use href="#i-logout"/></svg><span>تسجيل الخروج</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sign-out-dialog" id="sign-out-dialog" aria-labelledby="sign-out-heading" aria-describedby="sign-out-message">
+    <div class="sign-out-content">
+      <h2 id="sign-out-heading">تسجيل الخروج</h2>
+      <p id="sign-out-message">هل أنت متأكد من رغبتك في تسجيل الخروج؟</p>
+      <div class="action-stack">
+        <button type="button" class="button confirm-sign-out" data-action="confirm-sign-out"><svg class="i"><use href="#i-logout"/></svg><span>تسجيل الخروج</span></button>
+        <button type="button" class="button secondary" data-action="cancel-sign-out" autofocus>إلغاء</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- "discard unsaved changes?" for Settings and Edit Profile -->
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-heading" aria-describedby="confirm-message">
+    <div class="sign-out-content">
+      <h2 id="confirm-heading">تجاهل التغييرات؟</h2>
+      <p id="confirm-message">لديك تغييرات لم تُحفظ. إذا رجعت الآن فلن تُحفظ.</p>
+      <div class="action-stack">
+        <button type="button" class="button primary" value="discard" data-confirm="discard">تجاهل التغييرات</button>
+        <button type="button" class="button secondary" value="keep" data-confirm="keep" autofocus>متابعة التعديل</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- access code (only when the server sets SADIH_ACCESS_CODE) -->
+  <dialog class="gate-dialog" id="gate-dialog" aria-labelledby="gate-heading">
+    <form class="sign-out-content" method="dialog" data-gate-form>
+      <h2 id="gate-heading">رمز الدخول</h2>
+      <p class="note">هذه النسخة محمية برمز. اطلبه من فريق صادح.</p>
+      <div class="account-input-row"><input id="gate-code" type="password" autocomplete="off" aria-label="رمز الدخول" dir="ltr" required></div>
+      <p class="account-error" data-gate-error aria-live="polite"></p>
+      <button type="submit" class="button primary">دخول</button>
+    </form>
+  </dialog>
+
+  <video class="pip-source" muted playsinline aria-hidden="true" data-pip-video></video>
+  <p class="toast" role="status" data-toast hidden><svg class="i"><use href="#i-check"/></svg><span></span></p>
+  <p class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+</body>
+</html>
