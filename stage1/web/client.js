@@ -40,7 +40,7 @@ window.SadihClient = class {
 
   async start() {
     if (this.state === "live" || this.busy) return;
-    this.units = []; this.buffer = this.pending = ""; this.error = "";
+    this.units = []; this.buffer = this.pending = ""; this.error = ""; this.errorCode = "";
     this._set("connecting");
 
     // mic first, socket second — the recogniser's idle timer starts the moment we connect
