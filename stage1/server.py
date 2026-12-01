@@ -212,8 +212,14 @@ async def phone():
 @app.get("/sadih")
 async def sadih():
     """The mobile UI from the HCI course, on the real pipeline (web/sadih/, see its README).
-    What the installed app opens. Its CSS/JS/assets are served under /static/sadih/."""
+    Separate from /app: its CSS/JS/assets are served under /static/sadih/."""
     return FileResponse(WEB / "sadih" / "index.html", headers=NO_CACHE)
+
+
+@app.get("/sadih/manifest.webmanifest")
+async def sadih_manifest():
+    """/sadih's own install manifest (scope /sadih), so /app's manifest stays as it is."""
+    return FileResponse(WEB / "sadih" / "manifest.webmanifest", media_type="application/manifest+json")
 
 
 @app.get("/manifest.webmanifest")

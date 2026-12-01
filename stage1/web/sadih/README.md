@@ -26,9 +26,13 @@ phone mic ──PCM16 16 kHz──▶ /ws/audio (server.py) ──▶ Munsit STT
 | `js/settings.js` | Accessibility settings, saved in `localStorage`; Save returns to the live session. |
 | `js/account.js` | Simulated sign-in / sign-up / guest / profile / sign-out (`sessionStorage`, no backend). |
 | `js/ui.js` | Shared helpers: action registry, toast, screen-reader announcements, "discard changes?". |
+| `manifest.webmanifest` | Its own install manifest (scope `/sadih`), served at `/sadih/manifest.webmanifest`. |
 | `assets/` | The original logo, the Cairo font, the neutral avatar still, the original recorded clip. |
 
-`client.js`, `avatar.js`, `worklet.js` and three.js are shared with `/app` and are not copied here.
+`/app` (the original demo) and `/sadih` are independent front ends: they share only the server and the
+`client.js` / `avatar.js` / `worklet.js` / three.js modules, which are used as they are, not copied.
+(`avatar.js` gained `setSpeed()`, default 1, so `/app` plays exactly as before; the one client tweak this UI needs
+is a subclass in `js/translation.js`.)
 
 ## How each screen maps to the pipeline
 

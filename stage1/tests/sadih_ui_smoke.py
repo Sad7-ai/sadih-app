@@ -111,6 +111,7 @@ async def main():
             # onboarding
             await tab.on("welcome")
             rtl = await tab.js("document.documentElement.dir + ':' + document.documentElement.lang")
+            manifest_link = await tab.js("document.querySelector('link[rel=manifest]').getAttribute('href')")
             await tab.shot(ROOT / "out" / "sadih-1-welcome.png")
             await tab.click("[data-screen=welcome] [data-action=continue]")
             await tab.on("account-options")
@@ -209,6 +210,10 @@ async def main():
         print("errors   :", errors or "none")
 
         assert rtl == "rtl:ar", rtl
+        # its own install manifest; /app keeps the site's original one
+        assert manifest_link == "/sadih/manifest.webmanifest", manifest_link
+        man = requests.get(f"http://127.0.0.1:{PORT}/sadih/manifest.webmanifest", timeout=5).json()
+        assert man["start_url"] == "/sadih" and man["scope"] == "/sadih" and man["name"] == "صادِح", man
         assert live["badge"] == "يستمع…", live
         assert live["units"] and live["units"][0] in live["caption"], live
         assert live["replay"] or live["replayShown"] == "none", "Replay is visible with no clip to replay"

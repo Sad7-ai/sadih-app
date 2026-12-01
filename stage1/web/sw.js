@@ -5,12 +5,8 @@
 
    Deliberately NOT touched: /ws/… (websockets never reach fetch anyway), /config and /healthz —
    those must always be the truth from the server, never a cached answer. */
-const V = "sadih-v3";
+const V = "sadih-v2";
 const SHELL = [
-  "/sadih",
-  "/static/sadih/css/app.css",
-  "/static/sadih/js/main.js",
-  "/static/sadih/assets/sadih-mark.svg",
   "/app",
   "/static/client.js",
   "/static/worklet.js",

@@ -16,7 +16,7 @@ mic ─▶ 01 Speech → Text ─▶ 02 Text → Gloss ─▶ 03 Gloss → Avata
 | folder | what | state |
 |---|---|---|
 | [`stage1/`](stage1/) | The live app: browser mic → our server → Munsit → clause units. Two front ends — **`/app`** the iPhone demo we show people, **`/`** the playground we test with. | works end to end; real speech not yet tuned |
-| [`stage1/web/sadih/`](stage1/web/sadih/) | **`/sadih`** — the mobile UI from the HCI course (Arabic, RTL) on the real pipeline: live captions + the sign-language avatar. What the installed app opens. | works end to end with the mock and with Munsit + the model pod |
+| [`stage1/web/sadih/`](stage1/web/sadih/) | **`/sadih`** — the mobile UI from the HCI course (Arabic, RTL) on the real pipeline: live captions + the sign-language avatar. Separate from `/app`, with its own install manifest. | works end to end with the mock and with Munsit + the model pod |
 | [`stage1/CONTRACT.md`](stage1/CONTRACT.md) | **The JSON stage 1 hands to stage 2.** Read this before building stage 2. | v1 |
 | [`stt-ab/`](stt-ab/) | Benchmark harness for speech-to-text vendors (Munsit, Soniox, Gladia, Groq Whisper). The seed of our STT benchmarks. | built, not yet run on real vendors |
 | [`docs/`](docs/) | The pitch deck and the script that generates it. | |

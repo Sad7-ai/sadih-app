@@ -51,7 +51,8 @@ fetch("/config", { cache: "no-store" })
   .catch(() => ({}))
   .then(cf => translation.configure(cf, openGate));
 
-// Installable as the PWA (manifest start_url is /sadih). Network-first, so it never pins an old build.
+// Installable on its own (/sadih/manifest.webmanifest, scope /sadih). Uses the site's existing /sw.js as is;
+// it is network-first, so it never pins an old build.
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
 
 // For tests and the console: the one live session.

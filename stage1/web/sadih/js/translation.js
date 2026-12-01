@@ -49,7 +49,13 @@ const replayBtn = live.querySelector('[data-action="replay"]');
 const pipBtn = live.querySelector('[data-action="floating"]');
 const pipVideo = document.querySelector("[data-pip-video]");
 
-export const client = new window.SadihClient({
+// The shared client, plus one thing this UI needs: forget the previous session's server error code on every
+// start, so a stale "busy" can never label a new mic failure. A subclass, so /static/client.js stays as it is.
+class SessionClient extends window.SadihClient {
+  start() { this.errorCode = ""; return super.start(); }
+}
+
+export const client = new SessionClient({
   onState: s => {
     const [label, tone] = STATE[s] || STATE.idle;
     badge.textContent = label;
