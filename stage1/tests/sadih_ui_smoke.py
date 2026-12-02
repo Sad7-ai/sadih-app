@@ -112,6 +112,11 @@ async def main():
             await tab.on("welcome")
             rtl = await tab.js("document.documentElement.dir + ':' + document.documentElement.lang")
             manifest_link = await tab.js("document.querySelector('link[rel=manifest]').getAttribute('href')")
+            # every script and stylesheet of ours carries ?v=<code hash>, so a phone never runs a stale copy
+            loaded = json.loads(await tab.js(
+                "JSON.stringify(performance.getEntriesByType('resource').map(e => new URL(e.name))"
+                ".filter(u => /^\\/static\\/(sadih\\/(js|css)\\/|client\\.js|avatar\\.js)/.test(u.pathname))"
+                ".map(u => u.pathname + u.search))"))
             await tab.shot(ROOT / "out" / "sadih-1-welcome.png")
             await tab.click("[data-screen=welcome] [data-action=continue]")
             await tab.on("account-options")
@@ -202,6 +207,7 @@ async def main():
                 pass
 
         print("dir/lang :", rtl)
+        print("code     :", len(loaded), "files,", "all versioned" if all("?v=" in u for u in loaded) else loaded)
         print("live     :", json.dumps(live, ensure_ascii=False))
         print("saved    :", json.dumps(after_save, ensure_ascii=False))
         print("stopped  :", stopped)
@@ -210,6 +216,7 @@ async def main():
         print("errors   :", errors or "none")
 
         assert rtl == "rtl:ar", rtl
+        assert len(loaded) >= 8 and all("?v=" in u for u in loaded), f"unversioned code: {loaded}"
         # its own install manifest; /app keeps the site's original one
         assert manifest_link == "/sadih/manifest.webmanifest", manifest_link
         man = requests.get(f"http://127.0.0.1:{PORT}/sadih/manifest.webmanifest", timeout=5).json()
