@@ -65,8 +65,13 @@ function prepare(feat, frames) {
   return { quats, expr, frames };
 }
 
+// The camera's crop, in metres on the posed body: from `below` under the pelvis joint to `above` over the head
+// joint, and never narrower than `width` (room for the hands at full reach). /app uses these defaults.
+const FRAMING = { below: 0.12, above: 0.2, width: 1.15 };
+
 export class SadihAvatar {
-  constructor(host) {
+  constructor(host, { framing } = {}) {
+    this.framing = { ...FRAMING, ...framing };
     this.host = host;
     this.queue = [];
     this.clip = null;                 // { quats, expr, frames, t, unit_id, model }
@@ -125,7 +130,8 @@ export class SadihAvatar {
     this.root.updateMatrixWorld(true);
     const head = this.bones[15].getWorldPosition(new THREE.Vector3());
     const pelvis = this.bones[0].getWorldPosition(new THREE.Vector3());
-    this.lo = pelvis.y - 0.12; this.hi = head.y + 0.2; this.cy = (this.lo + this.hi) / 2;
+    const f = this.framing;
+    this.lo = pelvis.y - f.below; this.hi = head.y + f.above; this.cy = (this.lo + this.hi) / 2;
   }
 
   _resize() {
@@ -133,7 +139,7 @@ export class SadihAvatar {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const dh = (this.hi - this.lo) / 2 / t, dw = 1.15 / 2 / (t * this.camera.aspect);
+    const dh = (this.hi - this.lo) / 2 / t, dw = this.framing.width / 2 / (t * this.camera.aspect);
     const d = Math.max(dh || 2, dw || 2);
     this.camera.position.set(0, this.cy || 0, d);
     this.camera.lookAt(0, this.cy || 0, 0);

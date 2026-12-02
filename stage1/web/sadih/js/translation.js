@@ -158,13 +158,17 @@ function renderStopped() {
 }
 
 /* ───────── avatar ───────── */
+// Framed like the reference shot: head near the top, cut just below the hips, hands at the stomach in the lower
+// third. The width floor is low enough that on a phone's stage (aspect ~1.12) the height sets the crop; it only
+// takes over in a narrower box.
+const FRAMING = { below: 0.05, above: 0.23, width: 0.9 };
 async function setupAvatar() {
   if (!cfg.avatar || avatar || avatarState === "loading") return updateModeNotes();
   avatarState = "loading";
   updateModeNotes();
   try {
     const { SadihAvatar } = await import("/static/avatar.js");
-    const av = new SadihAvatar(hostFor(screen()) || el("ready").querySelector(".av-host"));
+    const av = new SadihAvatar(hostFor(screen()) || el("ready").querySelector(".av-host"), { framing: FRAMING });
     const code = window.sadihCode.get();
     await av.load("/avatar.glb" + (code ? "?code=" + encodeURIComponent(code) : ""));
     av.setSpeed(SPEED[prefs.speed]);
