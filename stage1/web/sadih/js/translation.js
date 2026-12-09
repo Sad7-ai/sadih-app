@@ -9,6 +9,7 @@
 import { go, back, onEnter, el, screen } from "./router.js";
 import { actions, announce, esc } from "./ui.js";
 import { prefs, onChange, SPEED } from "./settings.js";
+import * as reply from "./reply.js";
 
 const MIC_ERROR = /المايكروفون/;          // client.js _fail() message when getUserMedia is refused
 const STATE = {                           // client.state → status badge on the live screen
@@ -49,10 +50,34 @@ const replayBtn = live.querySelector('[data-action="replay"]');
 const pipBtn = live.querySelector('[data-action="floating"]');
 const pipVideo = document.querySelector("[data-pip-video]");
 
-// The shared client, plus one thing this UI needs: forget the previous session's server error code on every
-// start, so a stale "busy" can never label a new mic failure. A subclass, so /static/client.js stays as it is.
+// The shared client, plus two things this UI needs. A subclass, so /static/client.js (shared with /app) stays as it is.
+//  - forget the previous session's server error code on every start, so a stale "busy" can never label a new mic
+//    failure;
+//  - `muted`: while the phone says a reply (reply mode, speech.js), silence goes out instead of the mic, so the
+//    recogniser never hears the phone's own voice as the other person. Same frame size, all zeros, so the socket
+//    and the recogniser's clock keep running. client.js sets the worklet's port handler just before it reports
+//    "live"; this wraps it there. `audio` counts frames, for tests.
 class SessionClient extends window.SadihClient {
-  start() { this.errorCode = ""; return super.start(); }
+  constructor(handlers) {
+    super(handlers);
+    this.muted = false;
+    this.audio = { frames: 0, mutedFrames: 0 };
+  }
+  start() { this.errorCode = ""; this.muted = false; return super.start(); }
+  _set(s) {
+    const port = this.node?.port;
+    if (s === "live" && port && !port.sadihMute) {
+      const send = port.onmessage;
+      port.onmessage = e => {
+        this.audio.frames++;
+        if (!this.muted) return send(e);
+        this.audio.mutedFrames++;
+        send({ data: new ArrayBuffer(e.data.byteLength) });
+      };
+      port.sadihMute = true;
+    }
+    super._set(s);
+  }
 }
 
 export const client = new SessionClient({
@@ -61,6 +86,7 @@ export const client = new SessionClient({
     badge.textContent = label;
     badge.className = "badge has-dot " + tone;
     if (s === "live" && stopWhenLive) { stopWhenLive = false; client.stop(); }
+    if (s === "connecting" || s === "idle" || s === "error") reply.reset();   // a card never outlives its session
     if (s === "idle") {
       if (wantStart) { wantStart = false; client.start(); return; }
       renderStopped();
@@ -70,13 +96,14 @@ export const client = new SessionClient({
     renderCaptions();
   },
   onInterim: () => renderCaptions(),
-  onUnit: u => { renderCaptions(); if (prefs.captions) announce(u.text); },
+  onUnit: u => { renderCaptions(); if (prefs.captions) announce(u.text); reply.onUnit(u); },   // reply mode only
   onStats: () => renderCaptions(),
   onMotion: m => { lastMotion = m; avatar?.enqueue(m); updateControls(); },
   onMotionError: m => console.warn("no sign clip for unit", m.unit_id, m.message),
   onErrorCode: code => { errorCode = code; },
   onError: msg => showError(errorCode, msg),
 });
+reply.bind(client);
 
 /* ───────── session ───────── */
 function askForCode(message) {
@@ -271,6 +298,7 @@ Object.assign(actions, {
 export function configure(config, openGate) {
   cfg = config || {};
   needCode = openGate;
+  reply.configure(cfg);
   updateModeNotes();
   if (cfg.needs_code && !window.sadihCode.get()) needCode();   // ask up front, like /app
   else setupAvatar();
