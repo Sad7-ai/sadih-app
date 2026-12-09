@@ -23,6 +23,9 @@ phone mic ──PCM16 16 kHz──▶ /ws/audio (server.py) ──▶ Munsit STT
 | `js/main.js` | Boot: `GET /config`, the access-code gate, click → action routing, service worker. |
 | `js/router.js` | One screen at a time, with real browser history: on-screen back arrows = system Back. |
 | `js/translation.js` | Ready → permission → live → stopped, on `SadihClient` + `SadihAvatar`. |
+| `js/mode.js` | «الوضع العادي» ↔ «وضع الرد», the switch on the live screen (`localStorage` `sadih.mode`, default normal). |
+| `js/reply.js` | Reply mode: each finished sentence → `/api/next-reply` → the reply card (suggested replies, «اكتب ردك», «ردود أخرى», ✕). |
+| `js/speech.js` | Says the chosen reply: `/api/speak` (server voice) or the phone's own `speechSynthesis` (ar-SA); mutes the mic meanwhile. |
 | `js/settings.js` | Accessibility settings, saved in `localStorage`; Save returns to the live session. |
 | `js/account.js` | Simulated sign-in / sign-up / guest / profile / sign-out (`sessionStorage`, no backend). |
 | `js/ui.js` | Shared helpers: action registry, toast, screen-reader announcements, "discard changes?". |
@@ -49,6 +52,20 @@ is a subclass in `js/translation.js`.)
 | Settings | Avatar size → CSS `--avatar-scale` (the canvas follows via `ResizeObserver`); text size / captions → caption area; speed 0.5× / 1× / 1.5× → `avatar.setSpeed()`. |
 | Errors | `bad_code` → access-code gate; `busy`, `time_cap`, `no_key`, Munsit, network → an Arabic message with Retry. |
 
+## Reply mode («وضع الرد»)
+
+Ported from Sad7-ai/kitchen (Ziyad). The server side is `../../assist/` (see its README for the routes and the
+keys); the card was rebuilt here in this UI's design. Kitchen's own UI was not copied.
+
+| | |
+|---|---|
+| Normal (default) | Captions + signing, exactly as before. **Zero `/api` calls.** |
+| Reply | Each finished sentence (units up to `sentence_final`) → `POST /api/next-reply`. Gemini decides whether the Deaf person is being asked something and writes 2–3 first-person replies. With no key, or when the AI fails or takes over 1.6 s, the recogniser's `is_question` rule decides and the placeholder writes the replies (marked «ردود جاهزة · تجريبي»). Server unreachable: the rule, with «أعد لو سمحت» / «اكتبها لي». |
+| The card | Under the avatar: the question on top, the replies as big buttons, «اكتب ردك» (Arabic RTL text field; the typed text is treated exactly like a chosen reply), «ردود أخرى» (`/api/reply-options`), ✕. |
+| A reply chosen | Shown large for the speaker; said by the server voice (`/api/speak`, e.g. Groq's Saudi voice), else the phone's own voice (ar-SA): no server voice, a failure, or a text longer than `tts_max_chars`. «قُلها مرة أخرى» repeats it. |
+| The mic | Muted while the phone speaks (silence is sent, so the socket and Munsit's clock keep running), back 0.4 s after. A hook in `translation.js`'s client subclass; `client.js` is unchanged. |
+| Never | The card never stops the session, the captions or the avatar. A question that arrives while typing or speaking waits its turn. |
+
 ## Run it
 
 ```
@@ -57,4 +74,10 @@ SADIH_MODEL_URL=mock python server.py --mock      # no keys, no GPU: scripted ca
 python server.py                                  # real: MUNSIT_API_KEY + SADIH_MODEL_URL/SECRET in .env
 ```
 
-Open `http://localhost:8000/sadih` (phone-sized window). Test: `python tests/sadih_ui_smoke.py`.
+Open `http://localhost:8000/sadih` (phone-sized window). Tests: `python tests/sadih_ui_smoke.py`,
+`python tests/reply_mode_smoke.py` (reply mode, against `tools/fake_llm.py`), `python tests/test_assist.py`.
+
+The browser smoke tests and `e2e_server.py` use the server's access code when `stage1/.env` sets
+`SADIH_ACCESS_CODE`, and some of them then fail on their own requests. Run them with it blanked:
+`SADIH_ACCESS_CODE= python tests/demo_smoke.py` (PowerShell: `$env:SADIH_ACCESS_CODE=' '; python tests/demo_smoke.py`: one space, because an empty
+value removes the variable there and `.env` would fill it again; the server strips the space).

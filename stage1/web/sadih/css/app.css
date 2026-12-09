@@ -406,3 +406,64 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: rou
 .gate-dialog::backdrop, .confirm-dialog::backdrop { background: #000c; }
 .gate-dialog .account-error:empty { display: none; }
 .mock-note { color: var(--amber); }
+
+/* ---- reply mode (js/mode.js, js/reply.js) ---- */
+/* The switch: the settings screen's option buttons, two of them, full width. */
+.mode-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.mode-switch .option { min-height: 46px; font-size: .88rem; }
+
+/* The card: under the avatar, above the captions. Same surface as the caption panel, outlined so it reads as
+   "for you, now". Big targets: every reply is at least 56px high. */
+.reply-card {
+  display: grid; gap: 10px; padding: 12px 14px 14px; scroll-margin-block: 12px;
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius);
+  animation: reply-in .18s ease-out;
+}
+@keyframes reply-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.reply-head { display: flex; align-items: center; gap: 8px; }
+.reply-head .caption-label { margin-inline-end: auto; }
+.reply-head .badge { font-size: .7rem; min-height: 24px; padding-block: 2px; }
+.reply-close { inline-size: 44px; block-size: 44px; }
+.reply-question { font-size: 1.32rem; font-weight: 800; line-height: 1.55; overflow-wrap: anywhere; }
+.reply-warn { color: var(--amber); }
+
+.reply-options { display: grid; gap: 8px; }
+.reply-option {
+  display: grid; gap: 1px; justify-items: start; text-align: start; min-height: 56px; padding: 9px 14px;
+  color: var(--action-ink); background: var(--action); border: 1px solid var(--action); border-radius: 14px;
+  font-size: 1.12rem; font-weight: 800; line-height: 1.45;
+}
+.reply-option:hover { background: var(--action-hover); }
+.reply-option small { font-size: .8rem; font-weight: 600; color: #3a3a3a; }
+.reply-option.write {
+  display: flex; align-items: center; gap: 9px;
+  color: var(--ink); background: var(--raised); border-color: var(--control-line);
+}
+.reply-option.write:hover { background: #303030; }
+.reply-option.write svg { width: 20px; height: 20px; }
+.reply-link {
+  justify-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px;
+  background: transparent; border: 0; color: var(--muted); font-size: .86rem; font-weight: 700;
+}
+.reply-link:hover { color: var(--ink); text-decoration: underline; }
+.reply-link svg { width: 17px; height: 17px; }
+
+.reply-form { display: grid; gap: 8px; }
+.reply-form textarea {
+  inline-size: 100%; min-block-size: 112px; resize: vertical; padding: 10px 12px;
+  color: var(--ink); background: var(--page); border: 1px solid var(--control-line); border-radius: 12px;
+  font: inherit; font-size: 1.3rem; font-weight: 700; line-height: 1.6;
+}
+.reply-form textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* What the phone says, shown large so the speaker can read it too. */
+.reply-said { display: grid; gap: 4px; padding: 12px 14px; background: var(--page); border-radius: 12px; }
+.reply-said .caption-label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.reply-said .caption-label svg { width: 16px; height: 16px; }
+.reply-said-text { font-size: 1.75rem; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+.reply-card[data-state="speaking"] .reply-said { box-shadow: inset 0 0 0 1.5px var(--green); }
+
+.reply-skeleton { display: grid; gap: 8px; }
+.reply-skeleton i { display: block; block-size: 56px; border-radius: 14px; background: var(--raised); animation: reply-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes reply-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .reply-card, .reply-skeleton i { animation: none; } }

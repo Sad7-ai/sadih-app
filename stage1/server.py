@@ -10,6 +10,10 @@ tracker + segmenter, and streams text back. The API key never reaches the browse
                server -> browser: hello, interim, unit, latency, motion, motion_error, stats, error, done
   /ws/units    stage 2 connects here and receives every unit (the CONTRACT.md JSON)
   /avatar.glb  the SMPL-X body for the phone's avatar player (same access code as the mic)
+  /api/next-reply, /api/reply-options, /api/speak, /api/summary
+               /sadih's reply mode: does a sentence need an answer, the replies, the server voice (assist/,
+               ported from Sad7-ai/kitchen; its settings are listed in assist/config.py, read from stage1/.env).
+               With no key they answer with placeholders and say so.
 
 Deployment knobs, all env vars (see render.yaml):
   MUNSIT_API_KEY          required unless --mock
@@ -40,13 +44,14 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+import assist
 import model_relay
 from model_relay import ModelRelay
 from munsit_client import MunsitClient
 from pipeline import Pipeline
 
-load_dotenv()
 ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT / ".env")     # git-ignored: MUNSIT_API_KEY, and the SADIH_LLM_* / SADIH_TTS_* keys of assist/
 WEB, OUT = ROOT / "web", ROOT / "out"
 MOCK_PORT = 8766
 subscribers: set[WebSocket] = set()
@@ -138,6 +143,9 @@ async def lifespan(app: FastAPI):
     munsit_status = await check_key()
     model_status = await asyncio.to_thread(model_relay.check)
     print(f"model service: {model_status}")
+    missing = assist.ai_missing()
+    print(f"AI: {assist.ai_label()}" + (f"   (still needs {', '.join(missing)})" if missing else "")
+          + f"   ·   voice: {assist.tts_label()}" + voice_detail())
     print(f"Munsit key check: {munsit_status.upper()}"
           + ("   <-- the key on THIS server is wrong. Fix MUNSIT_API_KEY in the host's environment."
              if munsit_status in ("auth_failed", "no_key") else ""))
@@ -148,6 +156,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=WEB), name="static")
+app.include_router(assist.make_router(lambda: cfg()["code"]))     # same access code as the mic
 
 NO_CACHE = {"Cache-Control": "no-store"}
 
@@ -162,6 +171,15 @@ async def healthz():
             "sessions": len(live_sessions)}
 
 
+def voice_detail() -> str:
+    """The server voice's model, voice, format and length limit, for the start-up line. Never a key."""
+    c = assist.config.tts()
+    if not assist.config.tts_on(c):
+        return ""
+    limit = f", at most {c['max_chars']} characters" if c["max_chars"] else ""
+    return f" ({c['model']}{', ' + c['voice'] if c['voice'] else ''}, {c['format']}{limit})"
+
+
 @app.get("/config")
 async def config():
     """What the page needs before it connects — never the code itself, only whether one is needed."""
@@ -171,7 +189,11 @@ async def config():
                                           and await asyncio.to_thread(model_relay.remote_has_avatar))
     return JSONResponse({"needs_code": bool(c["code"]), "mock": os.environ.get("SADIH_MOCK") == "1",
                          "max_session_s": c["max_session_s"],
-                         "avatar": bool(m["url"]) and has_body, "avatar_mock": m["url"] == "mock"},
+                         "avatar": bool(m["url"]) and has_body, "avatar_mock": m["url"] == "mock",
+                         # which AI and voice answer /sadih's reply mode: names only, never a key (assist/config.py)
+                         "ai": assist.ai_label(), "ai_missing": assist.ai_missing(), "tts": assist.tts_label(),
+                         "tts_max_chars": assist.config.tts()["max_chars"] if assist.config.tts_on() else 0,
+                         **assist.tts_names()},
                         headers=NO_CACHE)
 
 
