@@ -209,6 +209,40 @@ async def phone():
     return FileResponse(WEB / "phone.html", headers=NO_CACHE)
 
 
+def sadih_code() -> list[Path]:
+    """Every script and stylesheet /sadih loads that can change between deploys (three.js is vendored, fixed)."""
+    return sorted((WEB / "sadih" / "js").glob("*.js")) + [WEB / "sadih" / "css" / "app.css",
+                                                          WEB / "client.js", WEB / "avatar.js"]
+
+
+@app.get("/sadih")
+async def sadih():
+    """The mobile UI from the HCI course, on the real pipeline (web/sadih/, see its README).
+    Separate from /app: its CSS/JS/assets are served under /static/sadih/.
+
+    /static sends no Cache-Control, so a phone may reuse yesterday's scripts for hours. The page itself is
+    never cached, so it names every script with ?v=<hash of the code>: new code means new URLs. Modules that
+    import each other ("./router.js", "/static/avatar.js") get theirs through the import map."""
+    files = sadih_code()
+    v = hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:10]
+    url = lambda f: "/static/" + f.relative_to(WEB).as_posix()  # noqa: E731
+    html = (WEB / "sadih" / "index.html").read_text(encoding="utf-8")
+    for f in files:
+        html = html.replace(f'"{url(f)}"', f'"{url(f)}?v={v}"')        # <link>/<script> tags
+    start = html.index('<script type="importmap">') + len('<script type="importmap">')
+    end = html.index("</script>", start)
+    imap = json.loads(html[start:end])
+    imap["imports"].update({url(f): f"{url(f)}?v={v}" for f in files if f.suffix == ".js"})
+    html = html[:start] + json.dumps(imap) + html[end:]
+    return Response(html, media_type="text/html; charset=utf-8", headers=NO_CACHE)
+
+
+@app.get("/sadih/manifest.webmanifest")
+async def sadih_manifest():
+    """/sadih's own install manifest (scope /sadih), so /app's manifest stays as it is."""
+    return FileResponse(WEB / "sadih" / "manifest.webmanifest", media_type="application/manifest+json")
+
+
 @app.get("/manifest.webmanifest")
 async def manifest():
     """Served from the root so `scope` covers the whole site — installable, and what
