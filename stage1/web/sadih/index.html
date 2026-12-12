@@ -36,6 +36,8 @@
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m-4 12h4v-4M8 20H4v-4"/></symbol>
     <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7M4 5v5h5"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M20 12H5m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Zm9.5-13.5 4 4"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
   </svg>
 
   <div class="shell">
@@ -181,11 +183,18 @@
           <span class="badge has-dot amber" data-state-badge>جارٍ الاتصال…</span>
           <span class="badge" data-speed-badge></span>
         </div>
+        <!-- reply mode (js/mode.js): normal = captions + signing only, no AI calls; reply = + the reply card -->
+        <div class="mode-switch" role="group" aria-label="وضع المحادثة">
+          <button type="button" class="option" data-action="mode" data-value="normal" aria-pressed="true">الوضع العادي</button>
+          <button type="button" class="option" data-action="mode" data-value="reply" aria-pressed="false">وضع الرد</button>
+        </div>
         <figure class="avatar-stage review-stage" data-stage>
           <img class="review-neutral" src="/static/sadih/assets/avatar-neutral.jpg" width="742" height="738" alt="أفاتار صادح في وضع الاستعداد">
           <div class="av-host"></div><figcaption>أفاتار صادح</figcaption>
           <p class="av-note" data-av-note aria-live="polite"></p>
         </figure>
+        <!-- the reply card (js/reply.js): opens in reply mode when the speaker asks the Deaf person something -->
+        <section class="reply-card" data-reply-card aria-label="الرد على سؤال" hidden></section>
         <section class="caption-panel">
           <div class="caption-meta"><h2 class="caption-label">النص المباشر</h2><small class="note mock-note" data-mock-note hidden>نص تجريبي</small></div>
           <div class="caption-log" data-caption-log aria-live="polite"></div>

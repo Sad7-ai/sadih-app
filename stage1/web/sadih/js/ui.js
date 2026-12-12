@@ -32,3 +32,17 @@ export function confirmDiscard() {
     confirmEl.showModal();
   });
 }
+
+// POST JSON to one of the server's /api routes (reply mode only), with the access code and a time limit.
+// Resolves to the Response, or null when the server could not be reached in time: callers then fall back.
+export async function api(path, body, ms) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+  const code = window.sadihCode.get();
+  try {
+    return await fetch(path, {
+      method: "POST", signal: ctl.signal, cache: "no-store",
+      headers: { "Content-Type": "application/json", ...(code ? { "X-Sadih-Code": code } : {}) },
+      body: JSON.stringify(body),
+    });
+  } catch { return null; } finally { clearTimeout(timer); }
+}

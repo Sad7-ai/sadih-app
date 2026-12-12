@@ -4,11 +4,14 @@
 //   account.js      simulated accounts, drawer, profile
 //   settings.js     accessibility settings (localStorage)
 //   translation.js  the live pipeline: SadihClient + SadihAvatar
+//   mode.js         «الوضع العادي» ↔ «وضع الرد» (localStorage)
+//   reply.js        reply mode: the reply card (+ speech.js, the voice that says the chosen reply)
 import { go, back } from "./router.js";
 import { actions } from "./ui.js";
 import * as account from "./account.js";
 import * as settings from "./settings.js";
 import * as translation from "./translation.js";
+import * as reply from "./reply.js";
 
 /* ───────── access code (only when the server sets SADIH_ACCESS_CODE; same rules as /app) ───────── */
 const gate = document.querySelector("#gate-dialog");
@@ -56,4 +59,4 @@ fetch("/config", { cache: "no-store" })
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
 
 // For tests and the console: the one live session.
-window.sadihApp = { client: translation.client };
+window.sadihApp = { client: translation.client, reply: reply.debug };
